@@ -9,6 +9,7 @@ import {
   palaceEscapeBarred,
   palaceEscapeCandidate,
 } from '../../lib/capital';
+import { whileCapturing } from '@civ-clone/base-city-improvement-rules/lib/capitalChanged';
 import { Cathedral, Courthouse, Palace, Temple } from '../../CityImprovements';
 import InciteRevolt from '@civ-clone/base-unit-action-incite-revolt/InciteRevolt';
 import Captured from '@civ-clone/core-city/Rules/Captured';
@@ -135,10 +136,14 @@ export const getRules = (
 
     new Captured(
       'civ2-city-improvement:city/captured/palace',
+      // The old owner's capital, told once core-city says whose loss it was (base-city-improvement-rules'
+      //  `capitalChanged`).
       new Effect((city: City): void =>
-        standing(city)
-          .filter((improvement) => improvement instanceof Palace)
-          .forEach((palace) => palace.destroy())
+        whileCapturing(city, (): void =>
+          standing(city)
+            .filter((improvement) => improvement instanceof Palace)
+            .forEach((palace) => palace.destroy())
+        )
       ),
       new Description({ type: 'lost_on_capture', subject: Palace })
     ),
