@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRules = exports.lostOnCapture = void 0;
 const palaceEscapeChoice_1 = require("../../lib/palaceEscapeChoice");
 const capital_1 = require("../../lib/capital");
+const capitalChanged_1 = require("@civ-clone/base-city-improvement-rules/lib/capitalChanged");
 const CityImprovements_1 = require("../../CityImprovements");
 const InciteRevolt_1 = require("@civ-clone/base-unit-action-incite-revolt/InciteRevolt");
 const Captured_1 = require("@civ-clone/core-city/Rules/Captured");
@@ -84,9 +85,12 @@ const getRules = (dependencies = {}, randomNumberGenerator = core_random_1.insta
             value: rules_1.palaceEscapeCost,
             yield: Yields_1.Gold,
         })),
-        new Captured_1.default('civ2-city-improvement:city/captured/palace', new Effect_1.default((city) => standing(city)
+        new Captured_1.default('civ2-city-improvement:city/captured/palace', 
+        // The old owner's capital, told once core-city says whose loss it was (base-city-improvement-rules'
+        //  `capitalChanged`).
+        new Effect_1.default((city) => (0, capitalChanged_1.whileCapturing)(city, () => standing(city)
             .filter((improvement) => improvement instanceof CityImprovements_1.Palace)
-            .forEach((palace) => palace.destroy())), new Description_1.default({ type: 'lost_on_capture', subject: CityImprovements_1.Palace })),
+            .forEach((palace) => palace.destroy()))), new Description_1.default({ type: 'lost_on_capture', subject: CityImprovements_1.Palace })),
         new Captured_1.default('civ2-city-improvement:city/captured/lost', new Criterion_1.default((city, capturer, loser) => (0, founder_1.founderOf)(city, loser, dependencies) !== capturer), new Effect_1.default((city, capturer, loser, cause) => {
             standing(city)
                 .filter((improvement) => exports.lostOnCapture.some((Lost) => improvement instanceof Lost))

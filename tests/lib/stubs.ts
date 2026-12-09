@@ -32,6 +32,8 @@ export const built = <T extends CityImprovement>(
   instanceOf(Type, {
     city: () => city,
     _destroyed: false,
+    // `destroy()` processes `Destroyed`: none, here.
+    _ruleRegistry: { process: (): [] => [] },
     id: (
       (id) => () =>
         `i${id}`
