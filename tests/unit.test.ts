@@ -20,6 +20,8 @@ import SingleUse from '@civ-clone/base-unit-trait-single-use/SingleUse';
 import Strength from '@civ-clone/core-unit/Rules/Strength';
 import UnitImprovementRegistry from '@civ-clone/core-unit-improvement/UnitImprovementRegistry';
 import Veteran from '@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran';
+import Effect from '@civ-clone/core-rule/Effect';
+import { GrantPromotion } from '@civ-clone/core-unit-promotion/Rules/GrantPromotion';
 import { expect } from 'chai';
 import strength from '../Rules/Unit/strength';
 import unitCreated from '../Rules/Unit/created';
@@ -57,7 +59,7 @@ describe('unit:created, veterans', (): void => {
         .some((improvement) => improvement instanceof Veteran);
     };
 
-    return { city, r, veteran };
+    return { city, r, ruleRegistry, unitImprovementRegistry, veteran };
   };
 
   it("a land unit with Barracks (or Sun Tzu's), but not a diplomat", (): void => {
@@ -87,6 +89,39 @@ describe('unit:created, veterans', (): void => {
     );
     expect(veteran(unit(Plane, { city: () => city }))).true;
     expect(veteran(unit(Plane, { city: () => city }, [SingleUse]))).false;
+  });
+
+  it("is granted through the game's GrantPromotion rules, for the building", (): void => {
+    const { city, r, ruleRegistry, unitImprovementRegistry } = setUp(),
+      asked: unknown[][] = [];
+
+    ruleRegistry.register(
+      new GrantPromotion(
+        new Effect(
+          (u: unknown, P: unknown, cause: string, source: unknown): null => {
+            asked.push([P, cause, source]);
+
+            return null;
+          }
+        )
+      )
+    );
+    r.cityImprovementRegistry.register(
+      built(Barracks, city),
+      built(Airport, city)
+    );
+
+    const soldier = unit(Soldier, { city: () => city }),
+      plane = unit(Plane, { city: () => city });
+
+    ruleRegistry.process(Created, soldier);
+    ruleRegistry.process(Created, plane);
+
+    expect(asked).eql([
+      [Veteran, 'building', Barracks],
+      [Veteran, 'building', Airport],
+    ]);
+    expect(unitImprovementRegistry.getByUnit(soldier)).eql([]);
   });
 });
 

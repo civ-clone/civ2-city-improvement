@@ -23,6 +23,7 @@ import SingleUse from '@civ-clone/base-unit-trait-single-use/SingleUse';
 import Unit from '@civ-clone/core-unit/Unit';
 import Veteran from '@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran';
 import Wonder from '@civ-clone/core-wonder/Wonder';
+import { grantPromotion } from '@civ-clone/core-unit-promotion/promotions';
 import { hasRole } from '@civ-clone/base-unit-role/roleOf';
 
 // A unit built in a city is a veteran (OpenCiv2 `src/auto/city_production.cpp` `city_process_production_unit`,
@@ -59,9 +60,17 @@ export const getRules = (
         new Criterion((unit: Unit): boolean =>
           hasEither(unit.city() as City, Improvement, WonderType, registries)
         ),
-        new Effect((unit: Unit): void =>
-          unitImprovementRegistry.register(new Veteran(unit))
-        ),
+        // Granted as a promotion, so an add-on can give something else in its place (core-unit-promotion's
+        //  `GrantPromotion`), named by the building, whether the city has it or its Wonder stands in for it.
+        new Effect((unit: Unit): void => {
+          grantPromotion(
+            unit,
+            Veteran,
+            'building',
+            { ruleRegistry, unitImprovementRegistry },
+            Improvement
+          );
+        }),
         new Description(
           { type: 'veteran_units', subject: Improvement, unit: Domain },
           ...(WonderType === null
