@@ -20,9 +20,9 @@ export declare const civ2X: (tile: Tile) => number;
  */
 export declare const oceanDirections: readonly string[];
 /**
- * How many of `oceanDirections`' squares around `tile` are water, each counted as often as it's listed. A square past
+ * How many of `oceanDirections`' tiles around `tile` are water, each counted as often as it's listed. A tile past
  *  the map's top or bottom row isn't counted (`map_in_bounds`): Civilization II's map doesn't wrap north to south, though
- *  core-world's grids do.
+ *  core-world's grids do. Nor is one past an east or west edge of a world that has them.
  */
 export declare const oceansAround: (tile: Tile) => number;
 /**

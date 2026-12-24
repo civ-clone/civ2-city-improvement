@@ -65,9 +65,9 @@ export const oceanDirections: readonly string[] = Object.freeze([
 ]);
 
 /**
- * How many of `oceanDirections`' squares around `tile` are water, each counted as often as it's listed. A square past
+ * How many of `oceanDirections`' tiles around `tile` are water, each counted as often as it's listed. A tile past
  *  the map's top or bottom row isn't counted (`map_in_bounds`): Civilization II's map doesn't wrap north to south, though
- *  core-world's grids do.
+ *  core-world's grids do. Nor is one past an east or west edge of a world that has them.
  */
 export const oceansAround = (tile: Tile): number => {
   const world = tile.map(),
@@ -82,9 +82,18 @@ export const oceansAround = (tile: Tile): number => {
     const [dx, dy] = topology.offset(direction as never, tile.x(), tile.y()),
       y = tile.y() + dy;
 
-    return (
-      y >= 0 && y < world.height() && world.get(tile.x() + dx, y).isWater()
-    );
+    if (y < 0 || y >= world.height()) {
+      return false;
+    }
+
+    // `null` past an east or west edge of a world that doesn't wrap there (civ-clone/web-renderer#2354): a world from
+    //  a copy of core-world that predates edges has no `tileAt`, and always wraps.
+    const neighbour =
+      typeof world.tileAt === 'function'
+        ? world.tileAt(tile.x() + dx, y)
+        : world.get(tile.x() + dx, y);
+
+    return neighbour !== null && neighbour.isWater();
   }).length;
 };
 
