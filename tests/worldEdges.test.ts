@@ -82,12 +82,11 @@ describe('global warming: the ocean round a tile at the edge of a world', (): vo
     expect(world.wrapsX()).to.be.false;
     expect(world.tileAt(-1, 2)).to.be.null;
 
-    world.entries().forEach((tile): void => {
-      expect(oceansAround(tile)).to.be.at.most(
-        oceansAround(wrapping.get(tile.x(), tile.y()))
-      );
-    });
-    expect(oceansAround(world.get(0, 2))).to.equal(0);
+    // As round the world that wraps (`GOLDEN_ISO`), but for the west column: its west side is off the map, not the
+    //  ocean over the seam.
+    expect(world.entries().map((tile): number => oceansAround(tile))).to.eql([
+      0, 0, 2, 4, 0, 0, 5, 5, 0, 0, 2, 6, 0, 0, 5, 6, 0, 0, 2, 4, 0, 0, 3, 2,
+    ]);
   });
 
   let wrapping: World;
