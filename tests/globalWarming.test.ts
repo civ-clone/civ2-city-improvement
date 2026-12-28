@@ -41,6 +41,8 @@ import TileImprovementRegistry from '@civ-clone/core-tile-improvement/TileImprov
 import Tileset from '@civ-clone/core-world/Tileset';
 import Turn from '@civ-clone/core-turn-based-game/Turn';
 import World from '@civ-clone/core-world/World';
+import Effect from '@civ-clone/core-rule/Effect';
+import Pollutes from '../Rules/Pollutes';
 import { expect } from 'chai';
 import { globalWarmingState } from '@civ-clone/base-global-warming/lib/state';
 import globalWarmingRules from '../Rules/Turn/global-warming';
@@ -287,6 +289,7 @@ describe('global warming: the counter (game_update_global_warming)', (): void =>
   const setUp = async ({
     computerCities = (world: World): Tile[][] => [],
     personCities = (world: World): Tile[][] => [],
+    everyonePollutes = false,
     solarPlants = 0,
     rows = landAt(),
   } = {}) => {
@@ -333,6 +336,10 @@ describe('global warming: the counter (game_update_global_warming)', (): void =>
         turn,
       })
     );
+
+    if (everyonePollutes) {
+      ruleRegistry.register(new Pollutes(new Effect((): boolean => true)));
+    }
 
     const pollute = (...tiles: Tile[]) =>
         tiles.forEach((tile) => new Pollution(tile, ruleRegistry)),
@@ -403,6 +410,10 @@ describe('global warming: the counter (game_update_global_warming)', (): void =>
     expect(await settled({ computerCities: overTwo }, three)).to.equal(2);
     // A person's city over them doesn't count.
     expect(await settled({ personCities: overTwo }, three)).to.equal(3);
+    // Nor a computer player's, where a `Pollutes` rule has its cities pollute as a person's do.
+    expect(
+      await settled({ computerCities: overTwo, everyonePollutes: true }, three)
+    ).to.equal(3);
     // Over one only: 3 − 1 + 0 (1 / 2 rounded down) = 2.
     expect(
       await settled({ computerCities: (world) => [[world.get(0, 0)]] }, three)

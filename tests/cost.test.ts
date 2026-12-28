@@ -43,6 +43,7 @@ import MilitaryUnhappiness from '@civ-clone/base-city-yield-military-unhappiness
 import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
 import Effect from '@civ-clone/core-rule/Effect';
 import YieldRule from '@civ-clone/core-city/Rules/Yield';
+import PaysUpkeep from '../Rules/PaysUpkeep';
 import { expect } from 'chai';
 
 describe('lib/content', (): void => {
@@ -101,6 +102,7 @@ describe('city:cost', (): void => {
     ruleRegistry.register(
       ...cost({
         ...r,
+        ruleRegistry,
         clientRegistry: playedBy(...humans),
         gameDifficultyRegistry: atLevel(3),
         playerGovernmentRegistry: governedBy(Government),
@@ -112,7 +114,7 @@ describe('city:cost', (): void => {
         ruleRegistry.process(Cost, city, [new Unhappiness(unhappy)]) as any
       ).flat();
 
-    return { city, costs, r };
+    return { city, costs, r, ruleRegistry };
   };
 
   it("charges a person's city each improvement's upkeep, carrying it, in @IMPROVE order, but not a free one", (): void => {
@@ -141,6 +143,20 @@ describe('city:cost', (): void => {
         costs().filter((y) => y instanceof CityImprovementMaintenanceGold)
       ).eql([]);
     });
+  });
+
+  it("charges a computer player's city where a `PaysUpkeep` rule says so, but still not under Anarchy", (): void => {
+    const charged = [Despotism, Anarchy].map((Government) => {
+      const { city, costs, r, ruleRegistry } = setUp(Government, []);
+
+      r.cityImprovementRegistry.register(built(Library, city));
+      ruleRegistry.register(new PaysUpkeep(new Effect((): boolean => true)));
+
+      return costs().filter((y) => y instanceof CityImprovementMaintenanceGold)
+        .length;
+    });
+
+    expect(charged).eql([1, 0]);
   });
 
   it('makes citizens content, Colosseum first, never more than are unhappy, through `City#yields()`', (): void => {

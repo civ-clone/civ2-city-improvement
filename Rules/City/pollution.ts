@@ -43,7 +43,7 @@ import { Pollution } from '@civ-clone/civ2-world/TileImprovements';
 import ProcessYield from '@civ-clone/core-city/Rules/ProcessYield';
 import { Production } from '../../Yields';
 import Yield from '@civ-clone/core-yield/Yield';
-import isHuman from '@civ-clone/civ2-difficulty/isHuman';
+import { pollutes } from '../../lib/everyone';
 import { levelOf } from '@civ-clone/civ2-difficulty/level';
 import { pollute } from '@civ-clone/base-city-pollution/lib/pollute';
 import { instance as rngInstance } from '@civ-clone/core-random';
@@ -60,8 +60,9 @@ export interface PollutionDependencies extends Registries {
 }
 
 // Each turn a person's city with pollution (`lib/pollution`) may pollute one of the squares around it; as Civ2, no
-//  computer player's city does (OpenCiv2 `city_process_turn`, which calls `city_process_pollution` only for a human player,
-//  richardpenman/civ2@49f26ec). Once a turn: the consolidated shields are processed once a city.
+//  computer player's city does, unless a `Pollutes` rule says so, which none here do (OpenCiv2 `city_process_turn`,
+//  which calls `city_process_pollution` only for a human player, richardpenman/civ2@49f26ec). Once a turn: the
+//  consolidated shields are processed once a city.
 export const getRules = (
   dependencies: PollutionDependencies = {}
 ): ProcessYield[] => {
@@ -84,7 +85,7 @@ export const getRules = (
         (cityYield: Yield): boolean => cityYield instanceof Production
       ),
       new Criterion((cityYield: Yield, city: City): boolean =>
-        isHuman(city.player(), clientRegistry)
+        pollutes(city.player(), clientRegistry, ruleRegistry)
       ),
       new Effect((cityYield: Yield, city: City, cityYields: Yield[]): void =>
         pollute(

@@ -19,11 +19,12 @@ const governments_1 = require("@civ-clone/civ2-rules/data/governments");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Low_1 = require("@civ-clone/core-rule/Priorities/Low");
 const Difficulties_1 = require("@civ-clone/civ2-difficulty/Difficulties");
+const RuleRegistry_1 = require("@civ-clone/core-rule/RuleRegistry");
 const content_1 = require("../../lib/content");
 const government_1 = require("@civ-clone/civ2-city/lib/government");
 const improvements_1 = require("../../data/improvements");
 const has_1 = require("@civ-clone/base-city-improvement-rules/lib/has");
-const isHuman_1 = require("@civ-clone/civ2-difficulty/isHuman");
+const everyone_1 = require("../../lib/everyone");
 const reduceYields_1 = require("@civ-clone/core-yield/lib/reduceYields");
 /**
  * The unhappy citizens the improvements can make content: all but those military unhappiness makes, which Civ2 adds
@@ -48,17 +49,18 @@ const barracksUpkeepLines = () => [true, false].flatMap((below) => [...upkeep_1.
 /** Each improvement's @IMPROVE row, the order Civ2 pays upkeep in (`city_pay_improvement_upkeep`). */
 const rowOf = new Map(improvements_1.default.map(([Improvement], index) => [Improvement, index]));
 const getRules = (dependencies = {}) => {
-    const { clientRegistry = ClientRegistry_1.instance, gameDifficultyRegistry = GameDifficultyRegistry_1.instance, playerGovernmentRegistry = PlayerGovernmentRegistry_1.instance, } = dependencies, registries = (0, source_1.withDefaults)(dependencies), upkeepDependencies = {
+    const { clientRegistry = ClientRegistry_1.instance, gameDifficultyRegistry = GameDifficultyRegistry_1.instance, playerGovernmentRegistry = PlayerGovernmentRegistry_1.instance, ruleRegistry = RuleRegistry_1.instance, } = dependencies, registries = (0, source_1.withDefaults)(dependencies), upkeepDependencies = {
         ...registries,
         gameDifficultyRegistry,
         playerGovernmentRegistry,
     };
     return [
-        // Upkeep (`lib/upkeep`), paid only by a person's cities and not under Anarchy (OpenCiv2
+        // Upkeep (`lib/upkeep`), paid only by a person's cities (and any a `PaysUpkeep` rule adds: the original has none)
+        //  and not under Anarchy (OpenCiv2
         //  `city_pay_improvement_upkeep`, richardpenman/civ2@49f26ec), in @IMPROVE order, and only where it's more than
         //  nothing, so the treasury's bankruptcy sale can't take an improvement that costs nothing (the Palace). One rule
         //  that reads the city's improvements once.
-        new Cost_1.default('civ2-city-improvement:city/cost/maintenance', new Criterion_1.default((city) => (0, isHuman_1.default)(city.player(), clientRegistry)), new Criterion_1.default((city) => (0, upkeep_1.paysUpkeep)(city.player(), playerGovernmentRegistry)), new Effect_1.default((city) => {
+        new Cost_1.default('civ2-city-improvement:city/cost/maintenance', new Criterion_1.default((city) => (0, everyone_1.isCharged)(city.player(), clientRegistry, ruleRegistry)), new Criterion_1.default((city) => (0, upkeep_1.paysUpkeep)(city.player(), playerGovernmentRegistry)), new Effect_1.default((city) => {
             const costOf = (0, upkeep_1.upkeepFor)(city.player(), upkeepDependencies);
             return registries.cityImprovementRegistry
                 .getByCity(city)
