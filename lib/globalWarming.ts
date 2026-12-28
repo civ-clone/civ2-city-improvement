@@ -24,7 +24,11 @@ import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import { SolarPlant } from '../CityImprovements';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
-import isHuman from '@civ-clone/civ2-difficulty/isHuman';
+import {
+  RuleRegistry,
+  instance as ruleRegistryInstance,
+} from '@civ-clone/core-rule/RuleRegistry';
+import { pollutes } from './everyone';
 
 // Civilization II's global warming, numbered for `base-global-warming`: OpenCiv2 `src/auto/game.cpp`
 //  `game_update_global_warming` (00486c2e) and `src/auto/map.cpp` `map_apply_global_warming` (004868fb),
@@ -150,16 +154,19 @@ export interface WarmingDependencies {
   cityImprovementRegistry?: CityImprovementRegistry;
   cityRegistry?: CityRegistry;
   clientRegistry?: ClientRegistry;
+  ruleRegistry?: RuleRegistry;
 }
 
 /**
  * For each square, how many computer players' cities (the barbarians' included) have it in their radius: the original's
  *  `w` counts a polluted square once for each such city as it processes the city (`city_calc_tile_flags`, city.cpp
- *  004e7641, the 21 squares only). Here it is the cities standing when it's asked.
+ *  004e7641, the 21 squares only). Here it is the cities standing when it's asked. A player whose cities a `Pollutes`
+ *  rule has pollute isn't one of them: its pollution counts in full, as a person's does.
  */
 export const computerCityRadii = ({
   cityRegistry = cityRegistryInstance,
   clientRegistry = clientRegistryInstance,
+  ruleRegistry = ruleRegistryInstance,
 }: WarmingDependencies = {}): ((tile: Tile) => number) => {
   const counts = new Map<Tile, number>();
 
@@ -167,7 +174,8 @@ export const computerCityRadii = ({
     .entries()
     .filter(
       (city: City): boolean =>
-        !city.destroyed() && !isHuman(city.player(), clientRegistry)
+        !city.destroyed() &&
+        !pollutes(city.player(), clientRegistry, ruleRegistry)
     )
     .forEach((city: City): void =>
       city

@@ -3,6 +3,7 @@ import { CityRegistry } from '@civ-clone/core-city/CityRegistry';
 import { ClientRegistry } from '@civ-clone/core-client/ClientRegistry';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
+import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 /**
  * The square's x as the original numbers it: on a staggered isometric map, in half squares (`x2 += 2`, odd rows
  *  starting at 1), as the warming pattern reads it. On any other grid, its own x.
@@ -48,15 +49,18 @@ export interface WarmingDependencies {
   cityImprovementRegistry?: CityImprovementRegistry;
   cityRegistry?: CityRegistry;
   clientRegistry?: ClientRegistry;
+  ruleRegistry?: RuleRegistry;
 }
 /**
  * For each square, how many computer players' cities (the barbarians' included) have it in their radius: the original's
  *  `w` counts a polluted square once for each such city as it processes the city (`city_calc_tile_flags`, city.cpp
- *  004e7641, the 21 squares only). Here it is the cities standing when it's asked.
+ *  004e7641, the 21 squares only). Here it is the cities standing when it's asked. A player whose cities a `Pollutes`
+ *  rule has pollute isn't one of them: its pollution counts in full, as a person's does.
  */
 export declare const computerCityRadii: ({
   cityRegistry,
   clientRegistry,
+  ruleRegistry,
 }?: WarmingDependencies) => (tile: Tile) => number;
 /** How many cities have a Solar Plant, whoever's they are. */
 export declare const solarPlantCities: ({

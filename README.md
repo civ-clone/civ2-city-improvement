@@ -26,7 +26,8 @@ citing its function. Other numbers are in `data/rules.ts`.
   as built after its city is gone.
 - **Upkeep** (`lib/upkeep`, `Rules/City/cost`): @IMPROVE's, with Barracks' steps, Adam Smith's and Fundamentalism's free
   Temples, Colosseums and Cathedrals; paid only by a person's cities and not under Anarchy
-  (`city_pay_improvement_upkeep`).
+  (`city_pay_improvement_upkeep`), unless another package's `PaysUpkeep` rule charges a computer player too
+  (`lib/everyone`; `civ2-enhanced` has one).
 - **Growth** (`Rules/City/grow`): the Aqueduct (8) and Sewer System (12) caps from @COSMIC; a Granary (or the Pyramids)
   leaves half a box after growth.
 - **Content** (`lib/content`): a Colosseum, a Cathedral (or Michelangelo's) and a Temple (doubled by the Oracle), with
@@ -57,7 +58,9 @@ citing its function. Other numbers are in `data/rules.ts`.
 - **Defences** (`Rules/Unit/strength`): a Coastal Fortress, SAM Missile Battery and SDI Defense each double a defence.
   City Walls are civ2-unit's (by class).
 - **Pollution** (`lib/pollution`, `Rules/City/pollution`): Civ2's shields and population steps, divisors and roll, only
-  in a person's cities. The shields are counted before unit support and civ2-city's waste.
+  in a person's cities, unless another package's `Pollutes` rule has a computer player's pollute too (`lib/everyone`;
+  `civ2-enhanced` has one), when their pollution counts in full toward global warming. The shields are counted before
+  unit support and civ2-city's waste.
 - **Global warming** (`lib/globalWarming`, `Rules/Turn/global-warming`, on `base-global-warming`;
   `game_update_global_warming`, `map_apply_global_warming`): at the start of every turn but the first, after the turn's
   other `Start` rules, a level moves 1 toward 2 × the pollution − 4 for each warming so far − 1 for each city with a

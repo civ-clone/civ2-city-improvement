@@ -53,7 +53,7 @@ const getRules = ({ cityImprovementRegistry = CityImprovementRegistry_1.instance
         });
     })),
     // `polluted − w + w / 2`: `w` counts a polluted square once for each computer player's city that has it in its radius.
-    new WarmingPollution_1.default(RuleIds_1.WARMING_POLLUTION_RULE, new Effect_1.default((squares) => (0, pollution_1.discounted)((0, globalWarming_1.computerCityRadii)({ cityRegistry, clientRegistry }), rules_1.warmingComputerDivisor)(squares))),
+    new WarmingPollution_1.default(RuleIds_1.WARMING_POLLUTION_RULE, new Effect_1.default((squares) => (0, pollution_1.discounted)((0, globalWarming_1.computerCityRadii)({ cityRegistry, clientRegistry, ruleRegistry }), rules_1.warmingComputerDivisor)(squares))),
     new WarmingTarget_1.default(RuleIds_1.WARMING_TARGET_RULE, new Effect_1.default((pollution, warmings) => rules_1.warmingPollutionFactor * pollution -
         rules_1.warmingPerWarming * warmings -
         (0, globalWarming_1.solarPlantCities)({ cityImprovementRegistry })), 

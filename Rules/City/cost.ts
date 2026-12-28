@@ -37,18 +37,23 @@ import { DEMOCRACY } from '@civ-clone/civ2-rules/data/governments';
 import Effect from '@civ-clone/core-rule/Effect';
 import Low from '@civ-clone/core-rule/Priorities/Low';
 import { Prince } from '@civ-clone/civ2-difficulty/Difficulties';
+import {
+  RuleRegistry,
+  instance as ruleRegistryInstance,
+} from '@civ-clone/core-rule/RuleRegistry';
 import Yield from '@civ-clone/core-yield/Yield';
 import { Content, contentDescriptions, contents } from '../../lib/content';
 import governmentOf from '@civ-clone/civ2-city/lib/government';
 import improvements from '../../data/improvements';
 import { improvementOf } from '@civ-clone/base-city-improvement-rules/lib/has';
-import isHuman from '@civ-clone/civ2-difficulty/isHuman';
+import { isCharged } from '../../lib/everyone';
 import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
 
 export interface CostDependencies extends Registries {
   clientRegistry?: ClientRegistry;
   gameDifficultyRegistry?: GameDifficultyRegistry;
   playerGovernmentRegistry?: PlayerGovernmentRegistry;
+  ruleRegistry?: RuleRegistry;
 }
 
 /**
@@ -87,6 +92,7 @@ export const getRules = (dependencies: CostDependencies = {}): Cost[] => {
       clientRegistry = clientRegistryInstance,
       gameDifficultyRegistry = gameDifficultyRegistryInstance,
       playerGovernmentRegistry = playerGovernmentRegistryInstance,
+      ruleRegistry = ruleRegistryInstance,
     } = dependencies,
     registries = withDefaults(dependencies),
     upkeepDependencies = {
@@ -96,14 +102,15 @@ export const getRules = (dependencies: CostDependencies = {}): Cost[] => {
     };
 
   return [
-    // Upkeep (`lib/upkeep`), paid only by a person's cities and not under Anarchy (OpenCiv2
+    // Upkeep (`lib/upkeep`), paid only by a person's cities (and any a `PaysUpkeep` rule adds: the original has none)
+    //  and not under Anarchy (OpenCiv2
     //  `city_pay_improvement_upkeep`, richardpenman/civ2@49f26ec), in @IMPROVE order, and only where it's more than
     //  nothing, so the treasury's bankruptcy sale can't take an improvement that costs nothing (the Palace). One rule
     //  that reads the city's improvements once.
     new Cost(
       'civ2-city-improvement:city/cost/maintenance',
       new Criterion((city: City): boolean =>
-        isHuman(city.player(), clientRegistry)
+        isCharged(city.player(), clientRegistry, ruleRegistry)
       ),
       new Criterion((city: City): boolean =>
         paysUpkeep(city.player(), playerGovernmentRegistry)

@@ -135,7 +135,7 @@ export const getRules = ({
     WARMING_POLLUTION_RULE,
     new Effect((squares) =>
       discounted(
-        computerCityRadii({ cityRegistry, clientRegistry }),
+        computerCityRadii({ cityRegistry, clientRegistry, ruleRegistry }),
         warmingComputerDivisor
       )(squares)
     )
