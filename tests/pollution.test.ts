@@ -11,11 +11,14 @@ import {
   SolarPlant,
 } from '../CityImprovements';
 import { Production, UnitSupportProduction } from '../Yields';
-import { built, cityOf, registries } from './lib/stubs';
+import { built, cityOf, playedBy, registries } from './lib/stubs';
 import { pollution, populationFactor, rollRange } from '../lib/pollution';
 import { HooverDam } from '../Wonders';
 import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import { Waste } from '@civ-clone/civ2-city/Yields';
+import Effect from '@civ-clone/core-rule/Effect';
+import Pollutes from '../Rules/Pollutes';
+import cityPollution from '../Rules/City/pollution';
 import { expect } from 'chai';
 import pollutionDivisor from '../Rules/City/pollution-divisor';
 
@@ -123,5 +126,25 @@ describe('lib/pollution', (): void => {
     expect(rollRange(() => 5, r)(city)).equal(256 - 507);
     r.cityImprovementRegistry.register(built(SolarPlant, city));
     expect(rollRange(() => 5, r)(city)).equal(256 - 253);
+  });
+});
+
+describe('city:process-yield/pollution', (): void => {
+  it("is a person's city's only, and a computer player's too where a `Pollutes` rule says so", (): void => {
+    const ruleRegistry = new RuleRegistry(),
+      [rule] = cityPollution({
+        clientRegistry: playedBy('person'),
+        ruleRegistry,
+      }),
+      applies = (): boolean[] =>
+        ['person', 'computer'].map((player) =>
+          rule.validate(new Production(100), cityOf(player), [])
+        );
+
+    expect(applies()).eql([true, false]);
+
+    ruleRegistry.register(new Pollutes(new Effect((): boolean => true)));
+
+    expect(applies()).eql([true, true]);
   });
 });
